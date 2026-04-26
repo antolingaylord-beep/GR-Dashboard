@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GR Engineering Dashboard 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e1a;--surface:#111827;--surface2:#1a2235;--surface3:#1e2d42;
+  --accent:#00d4ff;--accent2:#4ade80;--accent3:#f59e0b;--accent4:#f43f5e;--accent5:#a78bfa;
+  --text:#e2e8f0;--text-muted:#64748b;--text-dim:#94a3b8;
+  --border:rgba(255,255,255,0.06);--glow:0 0 20px rgba(0,212,255,0.15);--card-radius:14px;
+  --green:#4ade80;--amber:#f59e0b;--red:#f43f5e;--purple:#a78bfa;--teal:#2dd4bf;
+  --s2:#1a2235;--s3:#1e2d42;--r:12px;--muted:#64748b;--dim:#94a3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+.app-header{
+  background:linear-gradient(135deg,#0d1730 0%,#0a1628 50%,#0f1e35 100%);
+  border-bottom:1px solid var(--border);padding:0 28px;height:62px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:200;backdrop-filter:blur(20px);
+}
+.hd-left{display:flex;align-items:center;gap:12px;}
+.hd-logo{width:38px;height:38px;background:linear-gradient(135deg,var(--accent),#0066aa);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:var(--glow);flex-shrink:0;}
+.hd-title{font-size:17px;font-weight:700;letter-spacing:-.3px;}
+.hd-sub{font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;margin-top:1px;}
+.hd-right{display:flex;align-items:center;gap:10px;}
+.mode-sw{display:flex;align-items:center;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;padding:4px;gap:2px;}
+.mode-btn{
+  display:flex;align-items:center;gap:6px;padding:7px 18px;border-radius:7px;
+  font-size:12px;font-weight:600;cursor:pointer;border:none;background:transparent;
+  color:var(--text-muted);transition:all .2s;font-family:'Space Grotesk',sans-serif;
+}
+.mode-btn:hover{color:var(--text);background:rgba(255,255,255,.04);}
+.mode-btn.active{background:var(--accent);color:#000;box-shadow:0 2px 10px rgba(0,212,255,.3);}
+.mode-btn.entry-active{background:var(--accent3);color:#000;box-shadow:0 2px 10px rgba(245,158,11,.3);}
+.live-badge{display:flex;align-items:center;gap:6px;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);border-radius:20px;padding:4px 12px;font-size:11px;color:var(--accent2);font-family:'DM Mono',monospace;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--accent2);animation:ldot 2s infinite;}
+@keyframes ldot{0%,100%{opacity:1}50%{opacity:.4}}
+.app-section{display:none;}
+.app-section.active{display:block;animation:ain .3s ease;}
+@keyframes ain{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+#app-toast{
+  position:fixed;bottom:24px;right:24px;z-index:9999;
+  background:var(--surface3);border:1px solid rgba(74,222,128,.35);
+  border-radius:10px;padding:12px 20px;font-size:13px;color:var(--accent2);
+  transform:translateY(60px);opacity:0;transition:all .3s;pointer-events:none;max-width:360px;
+}
+#app-toast.show{transform:translateY(0);opacity:1;}
+#app-toast.err{border-color:rgba(244,63,94,.35);color:var(--red);}
+/* DASHBOARD CSS */
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --surface3: #1e2d42;
+    --accent: #00d4ff;
+    --accent2: #4ade80;
+    --accent3: #f59e0b;
+    --accent4: #f43f5e;
+    --accent5: #a78bfa;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --border: rgba(255,255,255,0.06);
+    --glow: 0 0 20px rgba(0,212,255,0.15);
+    --card-radius: 14px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #0d1730 0%, #0a1628 50%, #0f1e35 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--accent), #0066aa);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; box-shadow: var(--glow);
+  }
+  .header-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+  .header-sub { font-size: 12px; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .live-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.3);
+    border-radius: 20px; padding: 4px 12px;
+    font-size: 11px; color: var(--accent2); font-family: 'DM Mono', monospace;
+  }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+
+  /* Controls */
+  .controls-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .control-group { display: flex; align-items: center; gap: 8px; }
+  .control-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; font-family: 'DM Mono', monospace; }
+  .month-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+  .pill {
+    padding: 5px 14px; border-radius: 20px; font-size: 12px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface2);
+    color: var(--text-dim); transition: all 0.2s; font-weight: 500;
+    font-family: 'DM Mono', monospace;
+  }
+  .pill:hover { border-color: var(--accent); color: var(--accent); }
+  .pill.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+  .pill.all { background: rgba(0,212,255,0.08); border-color: rgba(0,212,255,0.3); color: var(--accent); }
+  .pill.all.active { background: var(--accent); color: #000; }
+  .separator { width: 1px; height: 24px; background: var(--border); }
+  .view-toggle { display: flex; gap: 4px; }
+  .view-btn {
+    padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text-muted); transition: all 0.2s;
+  }
+  .view-btn.active { background: var(--surface3); border-color: rgba(255,255,255,0.15); color: var(--text); }
+
+  /* Main Layout */
+  .main { padding: 24px 28px; max-width: 1800px; margin: 0 auto; }
+
+  /* KPI Cards Row */
+  .kpi-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 24px; }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+  .kpi-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 3px; border-radius: var(--card-radius) var(--card-radius) 0 0;
+  }
+  .kpi-card.blue::before { background: linear-gradient(90deg, var(--accent), transparent); }
+  .kpi-card.green::before { background: linear-gradient(90deg, var(--accent2), transparent); }
+  .kpi-card.amber::before { background: linear-gradient(90deg, var(--accent3), transparent); }
+  .kpi-card.red::before { background: linear-gradient(90deg, var(--accent4), transparent); }
+  .kpi-card.purple::before { background: linear-gradient(90deg, var(--accent5), transparent); }
+  .kpi-card.teal::before { background: linear-gradient(90deg, #2dd4bf, transparent); }
+  .kpi-icon { font-size: 22px; margin-bottom: 10px; display: block; }
+  .kpi-value { font-size: 28px; font-weight: 700; line-height: 1; margin-bottom: 4px; font-family: 'DM Mono', monospace; }
+  .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  .kpi-trend { font-size: 11px; margin-top: 8px; display: flex; align-items: center; gap: 4px; }
+  .trend-up { color: var(--accent2); }
+  .trend-down { color: var(--accent4); }
+  .trend-flat { color: var(--text-muted); }
+
+  /* Charts Grid */
+  .charts-grid { display: grid; gap: 18px; margin-bottom: 24px; }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 2fr 1fr 1fr; }
+  .grid-a { grid-template-columns: 3fr 2fr; }
+  .grid-b { grid-template-columns: 1fr 1fr 1fr; }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 20px 22px;
+    position: relative;
+  }
+  .chart-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+  .chart-title { font-size: 14px; font-weight: 600; letter-spacing: -0.2px; }
+  .chart-subtitle { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .chart-badge {
+    font-size: 10px; padding: 3px 8px; border-radius: 12px;
+    font-family: 'DM Mono', monospace;
+  }
+  .badge-blue { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.2); }
+  .badge-green { background: rgba(74,222,128,0.1); color: var(--accent2); border: 1px solid rgba(74,222,128,0.2); }
+  .badge-amber { background: rgba(245,158,11,0.1); color: var(--accent3); border: 1px solid rgba(245,158,11,0.2); }
+  .badge-red { background: rgba(244,63,94,0.1); color: var(--accent4); border: 1px solid rgba(244,63,94,0.2); }
+
+  canvas { max-height: 240px; }
+  .canvas-tall { max-height: 280px !important; }
+  .canvas-short { max-height: 180px !important; }
+
+  /* PM Progress */
+  .pm-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 18px; }
+  .pm-stat { background: var(--surface2); border-radius: 10px; padding: 16px; }
+  .pm-stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+  .pm-stat-val { font-size: 24px; font-weight: 700; font-family: 'DM Mono', monospace; }
+  .progress-bar-wrap { margin-top: 8px; background: rgba(255,255,255,0.06); border-radius: 4px; height: 5px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+
+  /* Room Mix Donut */
+  .legend-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .legend-item { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .legend-name { color: var(--text-dim); margin-left: 8px; flex: 1; }
+  .legend-val { color: var(--text); font-family: 'DM Mono', monospace; font-weight: 600; }
+
+  /* Floor Table */
+  .floor-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .floor-table th { color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-size: 10px; padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; font-weight: 500; }
+  .floor-table td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.03); color: var(--text-dim); }
+  .floor-table tr:hover td { background: rgba(255,255,255,0.02); color: var(--text); }
+  .bar-cell { display: flex; align-items: center; gap: 8px; }
+  .mini-bar { height: 5px; background: var(--accent); border-radius: 3px; opacity: 0.7; min-width: 4px; }
+
+  /* Daily Table */
+  .daily-table-wrap { max-height: 260px; overflow-y: auto; }
+  .daily-table-wrap::-webkit-scrollbar { width: 4px; }
+  .daily-table-wrap::-webkit-scrollbar-track { background: transparent; }
+  .daily-table-wrap::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+  .daily-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .daily-table th { color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; padding: 6px 10px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface); }
+  .daily-table td { padding: 7px 10px; border-bottom: 1px solid rgba(255,255,255,0.03); color: var(--text-dim); font-family: 'DM Mono', monospace; font-size: 11px; }
+  .daily-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .status-ok { color: var(--accent2); }
+  .status-warn { color: var(--accent3); }
+  .status-bad { color: var(--accent4); }
+
+  /* Summary Row */
+  .summary-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--card-radius); padding: 18px 20px; }
+  .summary-title { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; }
+  .summary-metric { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .summary-metric:last-child { border-bottom: none; }
+  .s-label { font-size: 12px; color: var(--text-dim); }
+  .s-value { font-size: 13px; font-weight: 600; font-family: 'DM Mono', monospace; }
+
+  /* Section label */
+  .section-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .section-label::before { content: ''; width: 3px; height: 14px; background: var(--accent); border-radius: 2px; display: inline-block; }
+
+  /* Utility */
+  .flex { display: flex; }
+  .flex-col { flex-direction: column; }
+  .gap-4 { gap: 16px; }
+  .mt-auto { margin-top: auto; }
+  .w-full { width: 100%; }
+  .text-accent { color: var(--accent); }
+  .text-green { color: var(--accent2); }
+  .text-amber { color: var(--accent3); }
+  .text-red { color: var(--accent4); }
+  .text-purple { color: var(--accent5); }
+  .hidden { display: none !important; }
+
+  /* Animations */
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+  .animate { animation: fadeInUp 0.4s ease forwards; }
+  .delay-1 { animation-delay: 0.05s; }
+  .delay-2 { animation-delay: 0.1s; }
+  .delay-3 { animation-delay: 0.15s; }
+
+  /* Responsive */
+  @media(max-width:1200px) {
+    .kpi-row { grid-template-columns: repeat(3, 1fr); }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    .grid-a { grid-template-columns: 1fr; }
+    .summary-row { grid-template-columns: repeat(2,1fr); }
+  }
+  @media(max-width:768px) {
+    .main { padding: 16px; }
+    .kpi-row { grid-template-columns: repeat(2,1fr); }
+    .grid-2, .grid-b { grid-template-columns: 1fr; }
+    .summary-row { grid-template-columns: 1fr; }
+    .controls-bar { gap: 10px; }
+  }
+
+/* DATA ENTRY CSS */
+
+:root {
+  --bg: #0a0e1a; --surface: #111827; --surface2: #1a2235; --surface3: #1e2d42;
+  --accent: #00d4ff; --green: #4ade80; --amber: #f59e0b; --red: #f43f5e; --purple: #a78bfa;
+  --text: #e2e8f0; --muted: #64748b; --dim: #94a3b8; --border: rgba(255,255,255,0.07);
+  --radius: 12px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Space Grotesk',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+/* Header */
+.header {
+  background:linear-gradient(135deg,#0d1730,#0a1628);
+  border-bottom:1px solid var(--border);
+  padding:16px 28px; display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:100;
+}
+.header-left { display:flex; align-items:center; gap:12px; }
+.logo { width:38px;height:38px;background:linear-gradient(135deg,var(--accent),#006699);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px; }
+.header-title { font-size:16px;font-weight:700; }
+.header-sub { font-size:11px;color:var(--muted);font-family:'DM Mono',monospace; }
+.header-actions { display:flex;gap:10px; }
+
+/* Tabs */
+.tabs { display:flex; gap:0; border-bottom:1px solid var(--border); background:var(--surface); padding:0 28px; }
+.tab { padding:13px 20px; font-size:13px; font-weight:500; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; transition:all .2s; }
+.tab:hover { color:var(--text); }
+.tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+
+/* Layout */
+.main { max-width:1100px; margin:0 auto; padding:28px; }
+.section { margin-bottom:32px; }
+.section-title { font-size:13px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.8px;margin-bottom:16px;display:flex;align-items:center;gap:8px; }
+.section-title::before { content:'';width:3px;height:14px;background:var(--accent);border-radius:2px; }
+
+/* Cards */
+.card { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;margin-bottom:18px; }
+.card-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:18px; }
+.card-title { font-size:14px;font-weight:600; }
+.card-sub { font-size:11px;color:var(--muted);margin-top:2px; }
+
+/* Form Grid */
+.form-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px; }
+.form-group { display:flex;flex-direction:column;gap:6px; }
+.form-group label { font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-family:'DM Mono',monospace; }
+.form-group input, .form-group select {
+  background:var(--surface2); border:1px solid var(--border); border-radius:8px;
+  color:var(--text); font-size:13px; padding:9px 12px; outline:none; font-family:'Space Grotesk',monospace;
+  transition:border-color .2s;
+}
+.form-group input:focus, .form-group select:focus { border-color:var(--accent); }
+.form-group input::placeholder { color:var(--muted); }
+.form-group.full { grid-column:1/-1; }
+.form-group.w2 { grid-column:span 2; }
+
+/* Buttons */
+.btn { padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s;font-family:'Space Grotesk',sans-serif; }
+.btn-primary { background:var(--accent);color:#000; }
+.btn-primary:hover { background:#33ddff; }
+.btn-secondary { background:var(--surface2);color:var(--dim);border:1px solid var(--border); }
+.btn-secondary:hover { border-color:var(--accent);color:var(--accent); }
+.btn-green { background:rgba(74,222,128,.15);color:var(--green);border:1px solid rgba(74,222,128,.3); }
+.btn-green:hover { background:rgba(74,222,128,.25); }
+.btn-red { background:rgba(244,63,94,.1);color:var(--red);border:1px solid rgba(244,63,94,.25);font-size:11px;padding:5px 10px; }
+.btn-sm { padding:5px 12px;font-size:11px; }
+.btn-export { background:linear-gradient(135deg,#1e3a5f,#163050);color:var(--accent);border:1px solid rgba(0,212,255,.25);display:flex;align-items:center;gap:6px; }
+.btn-export:hover { background:linear-gradient(135deg,#254a78,#1a3a60); }
+
+/* Table */
+.data-table { width:100%;border-collapse:collapse;font-size:12px; }
+.data-table th { color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-size:10px;padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;font-weight:500;white-space:nowrap; }
+.data-table td { padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.03);color:var(--dim);font-family:'DM Mono',monospace;font-size:11px; }
+.data-table tr:hover td { background:rgba(255,255,255,.02);color:var(--text); }
+.tbl-wrap { max-height:340px;overflow-y:auto; }
+.tbl-wrap::-webkit-scrollbar { width:4px; }
+.tbl-wrap::-webkit-scrollbar-thumb { background:rgba(255,255,255,.1);border-radius:2px; }
+
+/* Toast */
+.toast {
+  position:fixed;bottom:28px;right:28px;z-index:999;
+  background:var(--surface3);border:1px solid rgba(74,222,128,.3);
+  border-radius:10px;padding:14px 20px;
+  display:flex;align-items:center;gap:10px;
+  font-size:13px;color:var(--green);
+  transform:translateY(80px);opacity:0;transition:all .3s;
+  pointer-events:none;
+}
+.toast.show { transform:translateY(0);opacity:1; }
+.toast.error { border-color:rgba(244,63,94,.3);color:var(--red); }
+
+/* Summary pills */
+.summary-pills { display:flex;flex-wrap:wrap;gap:8px;margin-top:10px; }
+.s-pill { background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px; }
+.s-pill span { color:var(--muted);margin-right:4px;font-size:11px; }
+.s-pill strong { color:var(--accent);font-family:'DM Mono',monospace; }
+
+/* Progress */
+.month-progress { display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:14px; }
+.m-cell { background:var(--surface2);border-radius:4px;height:28px;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;cursor:pointer;transition:all .2s; }
+.m-cell.has-data { background:rgba(0,212,255,.12);color:var(--accent);border:1px solid rgba(0,212,255,.2); }
+.m-cell:hover { border:1px solid rgba(0,212,255,.4); }
+
+/* Hidden */
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+/* Status badge */
+.badge { display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-family:'DM Mono',monospace; }
+.badge-ok { background:rgba(74,222,128,.1);color:var(--green); }
+.badge-warn { background:rgba(245,158,11,.1);color:var(--amber); }
+.badge-bad { background:rgba(244,63,94,.1);color:var(--red); }
+
+/* Export section */
+.export-box { background:linear-gradient(135deg,#0d1f38,#0a1628);border:1px solid rgba(0,212,255,.15);border-radius:var(--radius);padding:24px;text-align:center; }
+.export-icon { font-size:36px;margin-bottom:12px; }
+.export-title { font-size:16px;font-weight:600;margin-bottom:6px; }
+.export-desc { font-size:12px;color:var(--muted);margin-bottom:20px;line-height:1.6; }
+
+@media(max-width:768px){.form-grid{grid-template-columns:1fr 1fr;}.main{padding:16px;}.month-progress{grid-template-columns:repeat(6,1fr);}}
+
+#app-entry .tabs{position:sticky;top:62px;z-index:100;}
+#app-entry .main{max-width:1100px;margin:0 auto;padding:28px;}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="hd-left">
+    <div class="hd-logo">&#127968;</div>
+    <div>
+      <div class="hd-title">Guestroom Engineering</div>
+      <div class="hd-sub">2026 &middot; Engineering Operations &middot; 526 Keys</div>
+    </div>
+  </div>
+  <div class="hd-right">
+    <div class="mode-sw">
+      <button class="mode-btn active" id="btnDash"  onclick="switchMode('dashboard')">&#128202; Dashboard</button>
+      <button class="mode-btn"        id="btnEntry" onclick="switchMode('entry')">&#128203; Data Entry</button>
+    </div>
+    <div class="live-badge"><div class="live-dot"></div>2026 LIVE</div>
+  </div>
+</header>
+<div id="app-dashboard" class="app-section active">
+<div class="controls-bar">
+  <div class="control-group">
+    <span class="control-label">Month</span>
+    <div class="month-pills" id="monthPills">
+      <div class="pill all active" onclick="selectMonth('ALL')">ALL YTD</div>
+      <div class="pill" onclick="selectMonth(1)">Jan</div>
+      <div class="pill" onclick="selectMonth(2)">Feb</div>
+      <div class="pill" onclick="selectMonth(3)">Mar</div>
+      <div class="pill" onclick="selectMonth(4)">Apr</div>
+      <div class="pill" onclick="selectMonth(5)">May</div>
+      <div class="pill" onclick="selectMonth(6)">Jun</div>
+      <div class="pill" onclick="selectMonth(7)">Jul</div>
+      <div class="pill" onclick="selectMonth(8)">Aug</div>
+      <div class="pill" onclick="selectMonth(9)">Sep</div>
+      <div class="pill" onclick="selectMonth(10)">Oct</div>
+      <div class="pill" onclick="selectMonth(11)">Nov</div>
+      <div class="pill" onclick="selectMonth(12)">Dec</div>
+    </div>
+  </div>
+  <div class="separator"></div>
+  <div class="control-group">
+    <span class="control-label">View</span>
+    <div class="view-toggle">
+      <button class="view-btn active" onclick="setView('overview')">Overview</button>
+      <button class="view-btn" onclick="setView('kpi')">KPI Detail</button>
+      <button class="view-btn" onclick="setView('energy')">Energy</button>
+      <button class="view-btn" onclick="setView('pm')">PM Schedule</button>
+    </div>
+  </div>
+  <div id="selectedInfo" style="margin-left:auto;font-size:12px;color:var(--text-muted);font-family:'DM Mono',monospace;">
+    Showing: <span id="selectedLabel" style="color:var(--accent)">ALL YTD 2026</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- KPI Summary Cards -->
+  <div class="kpi-row" id="kpiRow">
+    <div class="kpi-card blue animate">
+      <span class="kpi-icon">📊</span>
+      <div class="kpi-value text-accent" id="kv-occupancy">84.8%</div>
+      <div class="kpi-label">Avg Occupancy</div>
+      <div class="kpi-trend trend-up" id="kt-occupancy">↑ Apr best month</div>
+    </div>
+    <div class="kpi-card green animate delay-1">
+      <span class="kpi-icon">⚡</span>
+      <div class="kpi-value text-green" id="kv-wo">1,826</div>
+      <div class="kpi-label">Work Orders YTD</div>
+      <div class="kpi-trend trend-flat" id="kt-wo">100% closure rate</div>
+    </div>
+    <div class="kpi-card amber animate delay-2">
+      <span class="kpi-icon">⏱</span>
+      <div class="kpi-value text-amber" id="kv-response">4.8 min</div>
+      <div class="kpi-label">Avg Response Time</div>
+      <div class="kpi-trend trend-green" id="kt-response">✓ Within 7-min target</div>
+    </div>
+    <div class="kpi-card red animate delay-3">
+      <span class="kpi-icon">🚪</span>
+      <div class="kpi-value text-red" id="kv-ooo">3.8</div>
+      <div class="kpi-label">Avg OOO Rooms</div>
+      <div class="kpi-trend trend-up" id="kt-ooo">Target: ≤8 rooms (1.5%)</div>
+    </div>
+    <div class="kpi-card purple animate">
+      <span class="kpi-icon">🔋</span>
+      <div class="kpi-value text-purple" id="kv-kwh">865k</div>
+      <div class="kpi-label">Energy (kWh) YTD</div>
+      <div class="kpi-trend" id="kt-kwh">Jan–Mar data</div>
+    </div>
+    <div class="kpi-card teal animate delay-1">
+      <span class="kpi-icon">✅</span>
+      <div class="kpi-value" style="color:#2dd4bf" id="kv-forbes">90.4%</div>
+      <div class="kpi-label">Forbes 7-Min Rate</div>
+      <div class="kpi-trend" id="kt-forbes">Target: 90%</div>
+    </div>
+  </div>
+
+  <!-- OVERVIEW VIEW -->
+  <div id="view-overview">
+    <p class="section-label">Monthly Trends</p>
+    <div class="charts-grid grid-2" style="margin-bottom:18px;">
+      <div class="chart-card animate">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Occupancy Rate & Work Orders</div>
+            <div class="chart-subtitle">Monthly avg occupancy % + total WO count</div>
+          </div>
+          <span class="chart-badge badge-blue">Monthly</span>
+        </div>
+        <canvas id="chartOccWO" class="canvas-tall"></canvas>
+      </div>
+      <div class="chart-card animate delay-1">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Response Time & OOO Rooms</div>
+            <div class="chart-subtitle">Avg response minutes vs OOO room count</div>
+          </div>
+          <span class="chart-badge badge-amber">KPI</span>
+        </div>
+        <canvas id="chartResponseOOO" class="canvas-tall"></canvas>
+      </div>
+    </div>
+
+    <div class="charts-grid grid-3" style="margin-bottom:18px;">
+      <div class="chart-card animate">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Energy Consumption (kWh)</div>
+            <div class="chart-subtitle">Monthly total across all floors</div>
+          </div>
+          <span class="chart-badge badge-green">Energy</span>
+        </div>
+        <canvas id="chartEnergy"></canvas>
+      </div>
+      <div class="chart-card animate delay-1">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">PM Completion</div>
+            <div class="chart-subtitle">60-RRN vs 52-Week programs</div>
+          </div>
+          <span class="chart-badge badge-amber">PM</span>
+        </div>
+        <canvas id="chartPM"></canvas>
+      </div>
+      <div class="chart-card animate delay-2">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Forbes 7-Min Compliance</div>
+            <div class="chart-subtitle">Monthly compliance % vs 90% target</div>
+          </div>
+          <span class="chart-badge badge-green">Service</span>
+        </div>
+        <canvas id="chartForbes"></canvas>
+      </div>
+    </div>
+
+    <p class="section-label">Property Overview</p>
+    <div class="charts-grid grid-a" style="margin-bottom:18px;">
+      <div class="chart-card animate">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Daily Response Time Trend</div>
+            <div class="chart-subtitle" id="dailySubtitle">Showing filtered period · 7-min Forbes target line</div>
+          </div>
+          <span class="chart-badge badge-amber">Daily</span>
+        </div>
+        <canvas id="chartDailyResponse" style="max-height:220px;"></canvas>
+      </div>
+      <div class="chart-card animate delay-1">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Room Type Mix</div>
+            <div class="chart-subtitle">526 total keys distribution</div>
+          </div>
+          <span class="chart-badge badge-blue">Rooms</span>
+        </div>
+        <div style="position:relative;height:160px;">
+          <canvas id="chartRoomMix"></canvas>
+        </div>
+        <div class="legend-list" id="roomLegend"></div>
+      </div>
+    </div>
+
+    <div class="charts-grid grid-2" style="margin-bottom:18px;">
+      <div class="chart-card animate">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Floor-Level Energy (Top Floors)</div>
+            <div class="chart-subtitle">YTD kWh by floor — Jan through Mar 2026</div>
+          </div>
+          <span class="chart-badge badge-green">YTD</span>
+        </div>
+        <table class="floor-table" id="floorTable">
+          <thead><tr>
+            <th>Floor</th><th>YTD kWh</th><th>Share</th><th>Trend</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="chart-card animate delay-1">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Daily Log Detail</div>
+            <div class="chart-subtitle" id="dailyLogSubtitle">Selected period daily entries</div>
+          </div>
+          <span class="chart-badge badge-blue">Detail</span>
+        </div>
+        <div class="daily-table-wrap">
+          <table class="daily-table" id="dailyTable">
+            <thead><tr>
+              <th>Date</th><th>Occ%</th><th>WO</th><th>Resp(min)</th><th>OOO</th><th>7min</th>
+            </tr></thead>
+            <tbody id="dailyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI DETAIL VIEW -->
+  <div id="view-kpi" class="hidden">
+    <p class="section-label">KPI Performance Detail</p>
+    <div class="summary-row" style="margin-bottom:18px;">
+      <div class="summary-card">
+        <div class="summary-title">Guest Response</div>
+        <div class="summary-metric"><span class="s-label">YTD Avg Response</span><span class="s-value text-amber" id="sd-response">4.8 min</span></div>
+        <div class="summary-metric"><span class="s-label">Forbes 7-Min Target</span><span class="s-value text-accent">7.0 min</span></div>
+        <div class="summary-metric"><span class="s-label">Annual Forbes %</span><span class="s-value text-green" id="sd-forbes">90.4%</span></div>
+        <div class="summary-metric"><span class="s-label">Status</span><span class="s-value text-green">✓ On Target</span></div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-title">Work Orders</div>
+        <div class="summary-metric"><span class="s-label">YTD Total Received</span><span class="s-value text-accent" id="sd-wo-recv">1,826</span></div>
+        <div class="summary-metric"><span class="s-label">YTD Total Closed</span><span class="s-value text-green" id="sd-wo-closed">1,826</span></div>
+        <div class="summary-metric"><span class="s-label">Closure Rate</span><span class="s-value text-green">100%</span></div>
+        <div class="summary-metric"><span class="s-label">Monthly Avg WO</span><span class="s-value" id="sd-wo-avg">456</span></div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-title">OOO Room Control</div>
+        <div class="summary-metric"><span class="s-label">YTD Avg OOO</span><span class="s-value text-amber" id="sd-ooo">3.8</span></div>
+        <div class="summary-metric"><span class="s-label">Target (1.5%)</span><span class="s-value text-accent">≤ 8 rooms</span></div>
+        <div class="summary-metric"><span class="s-label">Best Month</span><span class="s-value text-green">Apr (2.9)</span></div>
+        <div class="summary-metric"><span class="s-label">Status</span><span class="s-value text-green">✓ Within Target</span></div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-title">Occupancy Impact</div>
+        <div class="summary-metric"><span class="s-label">YTD Avg Occupancy</span><span class="s-value text-accent" id="sd-occ">81.1%</span></div>
+        <div class="summary-metric"><span class="s-label">Peak Month</span><span class="s-value text-green">Apr (84.8%)</span></div>
+        <div class="summary-metric"><span class="s-label">Total Keys</span><span class="s-value">526</span></div>
+        <div class="summary-metric"><span class="s-label">Team Members</span><span class="s-value">16</span></div>
+      </div>
+    </div>
+    <div class="charts-grid grid-2">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div><div class="chart-title">Monthly KPI Scorecard</div><div class="chart-subtitle">Response time, OOO rooms, Forbes compliance</div></div>
+        </div>
+        <canvas id="chartKPIScorecard" style="max-height:260px;"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <div><div class="chart-title">Daily OOO Room Trend</div><div class="chart-subtitle">Daily OOO count vs 8-room target</div></div>
+        </div>
+        <canvas id="chartDailyOOO" style="max-height:260px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENERGY VIEW -->
+  <div id="view-energy" class="hidden">
+    <p class="section-label">Energy Management — Electricity Consumption</p>
+    <div class="charts-grid grid-2" style="margin-bottom:18px;">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div><div class="chart-title">Monthly Total kWh</div><div class="chart-subtitle">All floors combined — Jan to Mar 2026</div></div>
+          <span class="chart-badge badge-green">kWh</span>
+        </div>
+        <canvas id="chartEnergyDetail" style="max-height:260px;"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <div><div class="chart-title">Floor Energy Breakdown</div><div class="chart-subtitle">Top floors by kWh consumption YTD</div></div>
+          <span class="chart-badge badge-amber">Floors</span>
+        </div>
+        <canvas id="chartFloorEnergy" style="max-height:260px;"></canvas>
+      </div>
+    </div>
+    <div class="charts-grid" style="grid-template-columns:1fr 2fr;margin-bottom:18px;">
+      <div class="chart-card">
+        <div class="chart-header"><div><div class="chart-title">Energy Stats</div></div></div>
+        <div class="summary-metric" style="padding:10px 0;border-bottom:1px solid var(--border);">
+          <span class="s-label">Jan Total kWh</span><span class="s-value text-accent">300,660</span>
+        </div>
+        <div class="summary-metric" style="padding:10px 0;border-bottom:1px solid var(--border);">
+          <span class="s-label">Feb Total kWh</span><span class="s-value text-accent">294,644</span>
+        </div>
+        <div class="summary-metric" style="padding:10px 0;border-bottom:1px solid var(--border);">
+          <span class="s-label">Mar Total kWh</span><span class="s-value text-accent">269,873</span>
+        </div>
+        <div class="summary-metric" style="padding:10px 0;border-bottom:1px solid var(--border);">
+          <span class="s-label">YTD Total</span><span class="s-value text-green">865,178</span>
+        </div>
+        <div class="summary-metric" style="padding:10px 0;border-bottom:1px solid var(--border);">
+          <span class="s-label">Active Floors</span><span class="s-value">23</span>
+        </div>
+        <div class="summary-metric" style="padding:10px 0;">
+          <span class="s-label">Avg/Floor/Mo</span><span class="s-value">12,892 kWh</span>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><div><div class="chart-title">All Floors kWh Table</div><div class="chart-subtitle">Jan–Mar 2026 by floor</div></div></div>
+        <table class="floor-table" id="fullFloorTable">
+          <thead><tr><th>Floor</th><th>Jan</th><th>Feb</th><th>Mar</th><th>YTD Total</th></tr></thead>
+          <tbody id="fullFloorBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PM VIEW -->
+  <div id="view-pm" class="hidden">
+    <p class="section-label">Preventive Maintenance Program</p>
+    <div class="pm-grid" style="margin-bottom:18px;">
+      <div class="pm-stat">
+        <div class="pm-stat-label">60-RRN Annual Completion</div>
+        <div class="pm-stat-val text-accent">340 <span style="font-size:14px;color:var(--text-muted)">/ 526</span></div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:64.6%;background:var(--accent);"></div></div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">64.6% completion rate</div>
+      </div>
+      <div class="pm-stat">
+        <div class="pm-stat-label">52-Week Annual Completion</div>
+        <div class="pm-stat-val text-green">346 <span style="font-size:14px;color:var(--text-muted)">/ 526</span></div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:65.8%;background:var(--accent2);"></div></div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">65.8% completion rate</div>
+      </div>
+      <div class="pm-stat">
+        <div class="pm-stat-label">YTD PM Visits (60-RRN)</div>
+        <div class="pm-stat-val text-amber">340</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Avg 28.3/month</div>
+      </div>
+      <div class="pm-stat">
+        <div class="pm-stat-label">Total Keys | Active Floors</div>
+        <div class="pm-stat-val">526 <span style="font-size:14px;color:var(--text-muted)">| 23</span></div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Mixed room types</div>
+      </div>
+    </div>
+    <div class="charts-grid grid-2">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div><div class="chart-title">60-RRN vs 52-Week Monthly</div><div class="chart-subtitle">PM visits completed per program per month</div></div>
+          <span class="chart-badge badge-amber">PM</span>
+        </div>
+        <canvas id="chartPMDetail" style="max-height:260px;"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <div><div class="chart-title">PM Program Summary</div><div class="chart-subtitle">2026 52-Week plan — task distribution</div></div>
+          <span class="chart-badge badge-blue">Programs</span>
+        </div>
+        <canvas id="chartPMPrograms" style="max-height:260px;"></canvas>
+      </div>
+    </div>
+    <div style="margin-top:18px;" class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">Annual PM Load by Program Element</div><div class="chart-subtitle">Planned tasks per month by program</div></div>
+      </div>
+      <canvas id="chartPMLoad" style="max-height:200px;"></canvas>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div>
+<div id="app-entry" class="app-section">
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('daily')" id="tab-daily">📅 Daily KPI Entry</div>
+  <div class="tab" onclick="switchTab('monthly')" id="tab-monthly">📊 Monthly Summary</div>
+  <div class="tab" onclick="switchTab('energy')" id="tab-energy">⚡ Energy (kWh)</div>
+  <div class="tab" onclick="switchTab('pm')" id="tab-pm">🔧 PM Completion</div>
+  <div class="tab" onclick="switchTab('export')" id="tab-export">⬇ Export</div>
+</div>
+
+<div class="main">
+
+  <!-- ======================== DAILY TAB ======================== -->
+  <div class="tab-content active" id="content-daily">
+    <div class="section">
+      <div class="section-title">Add Daily KPI Entry</div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Daily Operations Log</div><div class="card-sub">Enter one row per day. All fields except date are required.</div></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" id="d-date" value="2026-05-01">
+          </div>
+          <div class="form-group">
+            <label>Occupancy % *</label>
+            <input type="number" id="d-occ" placeholder="e.g. 87.5" min="0" max="100" step="0.1">
+          </div>
+          <div class="form-group">
+            <label>WO Received *</label>
+            <input type="number" id="d-wo-recv" placeholder="e.g. 18" min="0">
+          </div>
+          <div class="form-group">
+            <label>WO Closed *</label>
+            <input type="number" id="d-wo-closed" placeholder="e.g. 18" min="0">
+          </div>
+          <div class="form-group">
+            <label>Avg Response (min) *</label>
+            <input type="number" id="d-response" placeholder="e.g. 4.2" min="0" step="0.01">
+          </div>
+          <div class="form-group">
+            <label>OOO Rooms *</label>
+            <input type="number" id="d-ooo" placeholder="e.g. 3" min="0">
+          </div>
+          <div class="form-group">
+            <label>Forbes 7-Min *</label>
+            <select id="d-forbes">
+              <option value="1">✓ Pass (≤7 min)</option>
+              <option value="0">✗ Fail (>7 min)</option>
+            </select>
+          </div>
+          <div class="form-group" style="align-self:flex-end;">
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" onclick="addDailyEntry()">+ Add Entry</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data coverage heatmap -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">2026 Data Coverage</div>
+        <div class="card-sub" style="margin-bottom:10px;">Months with daily entries loaded</div>
+        <div class="month-progress" id="monthCoverage"></div>
+      </div>
+
+      <!-- Table of existing daily entries -->
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Saved Daily Entries</div><div class="card-sub" id="dailyCountLabel">0 entries</div></div>
+          <button class="btn btn-secondary btn-sm" onclick="exportCSV()">↓ CSV</button>
+        </div>
+        <div class="tbl-wrap">
+          <table class="data-table">
+            <thead><tr>
+              <th>Date</th><th>Occ%</th><th>WO Recv</th><th>WO Closed</th><th>Resp(min)</th><th>OOO</th><th>Forbes</th><th></th>
+            </tr></thead>
+            <tbody id="dailyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== MONTHLY TAB ======================== -->
+  <div class="tab-content" id="content-monthly">
+    <div class="section">
+      <div class="section-title">Monthly KPI Summary</div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Add / Update Monthly Summary</div><div class="card-sub">Used for chart overrides if daily data is incomplete</div></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Month *</label>
+            <select id="m-month">
+              <option value="1">January</option><option value="2">February</option>
+              <option value="3">March</option><option value="4">April</option>
+              <option value="5">May</option><option value="6">June</option>
+              <option value="7">July</option><option value="8">August</option>
+              <option value="9">September</option><option value="10">October</option>
+              <option value="11">November</option><option value="12">December</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Avg Occupancy % *</label>
+            <input type="number" id="m-occ" placeholder="e.g. 84.8" step="0.01" min="0" max="100">
+          </div>
+          <div class="form-group">
+            <label>Total WO *</label>
+            <input type="number" id="m-wo" placeholder="e.g. 464" min="0">
+          </div>
+          <div class="form-group">
+            <label>Avg Response (min) *</label>
+            <input type="number" id="m-response" placeholder="e.g. 4.61" step="0.01" min="0">
+          </div>
+          <div class="form-group">
+            <label>Avg OOO Rooms *</label>
+            <input type="number" id="m-ooo" placeholder="e.g. 2.88" step="0.01" min="0">
+          </div>
+          <div class="form-group">
+            <label>Forbes 7-Min % *</label>
+            <input type="number" id="m-forbes" placeholder="e.g. 100" step="0.1" min="0" max="100">
+          </div>
+          <div class="form-group" style="align-self:flex-end;">
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" onclick="addMonthlyEntry()">+ Save Month</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;">Saved Monthly Summaries</div>
+        <div class="tbl-wrap">
+          <table class="data-table">
+            <thead><tr>
+              <th>Month</th><th>Avg Occ%</th><th>Total WO</th><th>Avg Resp</th><th>Avg OOO</th><th>Forbes%</th><th>Source</th><th></th>
+            </tr></thead>
+            <tbody id="monthlyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== ENERGY TAB ======================== -->
+  <div class="tab-content" id="content-energy">
+    <div class="section">
+      <div class="section-title">Monthly Energy Consumption</div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Add Monthly kWh Total</div><div class="card-sub">Enter the total kWh for all floors combined</div></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Month *</label>
+            <select id="e-month">
+              <option value="Jan">January</option><option value="Feb">February</option>
+              <option value="Mar">March</option><option value="Apr">April</option>
+              <option value="May">May</option><option value="Jun">June</option>
+              <option value="Jul">July</option><option value="Aug">August</option>
+              <option value="Sep">September</option><option value="Oct">October</option>
+              <option value="Nov">November</option><option value="Dec">December</option>
+            </select>
+          </div>
+          <div class="form-group w2">
+            <label>Total kWh *</label>
+            <input type="number" id="e-kwh" placeholder="e.g. 285000" min="0">
+          </div>
+          <div class="form-group" style="align-self:flex-end;">
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" onclick="addEnergyEntry()">+ Save</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:6px;">Floor-Level Breakdown (Optional)</div>
+        <div class="card-sub" style="margin-bottom:16px;">If you want per-floor charts, enter individual floor kWh here</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Month</label>
+            <select id="fe-month">
+              <option value="Jan">January</option><option value="Feb">February</option>
+              <option value="Mar">March</option><option value="Apr">April</option>
+              <option value="May">May</option><option value="Jun">June</option>
+              <option value="Jul">July</option><option value="Aug">August</option>
+              <option value="Sep">September</option><option value="Oct">October</option>
+              <option value="Nov">November</option><option value="Dec">December</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Floor</label>
+            <select id="fe-floor">
+              <option>Floor 09</option><option>Floor 10</option><option>Floor 11</option>
+              <option>Floor 12</option><option>Floor 15</option><option>Floor 16</option>
+              <option>Floor 17</option><option>Floor 18</option><option>Floor 19</option>
+              <option>Floor 20</option><option>Floor 22</option><option>Floor 23</option>
+              <option>Floor 25</option><option>Floor 26</option><option>Floor 27</option>
+              <option>Floor 28</option><option>Floor 29</option><option>Floor 30</option>
+              <option>Floor 31</option><option>Floor 32</option><option>Floor 33</option>
+              <option>Floor 35</option><option>Floor 36</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>kWh</label>
+            <input type="number" id="fe-kwh" placeholder="e.g. 14500" min="0">
+          </div>
+          <div class="form-group" style="align-self:flex-end;">
+            <label>&nbsp;</label>
+            <button class="btn btn-secondary" onclick="addFloorEnergy()">+ Add Floor</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;">Saved Energy Data</div>
+        <table class="data-table">
+          <thead><tr><th>Month</th><th>Total kWh</th><th>Floors Entered</th><th></th></tr></thead>
+          <tbody id="energyTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== PM TAB ======================== -->
+  <div class="tab-content" id="content-pm">
+    <div class="section">
+      <div class="section-title">PM Completion Data</div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Add Monthly PM Counts</div><div class="card-sub">Enter rooms completed for each PM program</div></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Month *</label>
+            <select id="pm-month">
+              <option value="Jan">January</option><option value="Feb">February</option>
+              <option value="Mar">March</option><option value="Apr">April</option>
+              <option value="May">May</option><option value="Jun">June</option>
+              <option value="Jul">July</option><option value="Aug">August</option>
+              <option value="Sep">September</option><option value="Oct">October</option>
+              <option value="Nov">November</option><option value="Dec">December</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>60-RRN Visits *</label>
+            <input type="number" id="pm-rrn60" placeholder="e.g. 110" min="0">
+          </div>
+          <div class="form-group">
+            <label>52-Week Visits *</label>
+            <input type="number" id="pm-w52" placeholder="e.g. 104" min="0">
+          </div>
+          <div class="form-group" style="align-self:flex-end;">
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" onclick="addPMEntry()">+ Save Month</button>
+          </div>
+        </div>
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+          <div class="card-sub" style="margin-bottom:10px;">Total rooms target: 526 keys</div>
+          <div class="summary-pills" id="pmSummaryPills"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;">Saved PM Data</div>
+        <table class="data-table">
+          <thead><tr><th>Month</th><th>60-RRN</th><th>52-Week</th><th>YTD 60-RRN</th><th>YTD 52-Week</th><th></th></tr></thead>
+          <tbody id="pmTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== EXPORT TAB ======================== -->
+  <div class="tab-content" id="content-export">
+    <div class="section">
+      <div class="section-title">Export Updated Dashboard</div>
+      <div class="export-box">
+        <div class="export-icon">📊</div>
+        <div class="export-title">Generate Updated Dashboard HTML</div>
+        <div class="export-desc">
+          This will take all the data you've entered in this form and produce an updated<br>
+          <strong>GR_Engineering_Dashboard.html</strong> file with your new data baked in.<br>
+          Open the downloaded file in any browser — no internet needed.
+        </div>
+        <button class="btn btn-export" style="font-size:14px;padding:12px 28px;margin:0 auto;" onclick="exportDashboard()">
+          ⬇ Download Updated Dashboard
+        </button>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <div class="card-title" style="margin-bottom:14px;">Data Summary — What will be exported</div>
+        <table class="data-table">
+          <thead><tr><th>Category</th><th>Records</th><th>Coverage</th><th>Status</th></tr></thead>
+          <tbody id="exportSummaryBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="card-title" style="margin-bottom:10px;">Instructions</div>
+        <div style="font-size:13px;color:var(--dim);line-height:1.9;">
+          <p>1. Enter all your data in the tabs above (Daily, Monthly, Energy, PM)</p>
+          <p>2. Click <strong style="color:var(--accent)">Download Updated Dashboard</strong> above</p>
+          <p>3. Open the downloaded HTML file in Chrome, Edge, or Safari</p>
+          <p>4. Your data is automatically saved in this browser — return any time to add more</p>
+          <p style="margin-top:10px;color:var(--amber);">⚠ Data is stored in this browser only. Use Export regularly to keep a backup.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div>
+<div id="app-toast"></div>
+<script>
+// ── MODE SWITCHER ──────────────────────────────────────
+function switchMode(mode) {
+  var isDash = mode === 'dashboard';
+  document.getElementById('app-dashboard').classList.toggle('active', isDash);
+  document.getElementById('app-entry').classList.toggle('active', !isDash);
+  document.getElementById('btnDash').className  = 'mode-btn' + (isDash  ? ' active' : '');
+  document.getElementById('btnEntry').className = 'mode-btn' + (!isDash ? ' entry-active' : '');
+  if (isDash) setTimeout(renderCharts, 80);
+}
+
+// ── SHARED TOAST ────────────────────────────────────────
+function toast(msg, isErr) {
+  isErr = isErr || false;
+  var el = document.getElementById('app-toast');
+  el.textContent = (isErr ? '✗  ' : '✓  ') + msg;
+  el.className = 'show' + (isErr ? ' err' : '');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(function(){ el.className = ''; }, 3200);
+}
+
+// ── DASHBOARD ───────────────────────────────────────────
+// ============================================================
+// DATA
+// ============================================================
+const DATA = {
+  monthly_kpi: [
+    {month_num:1, month:'Jan', avg_occupancy:0.7693, total_wo:456, avg_response:4.772, avg_ooo:4.84, forbes_7min:0.839},
+    {month_num:2, month:'Feb', avg_occupancy:0.8347, total_wo:456, avg_response:5.321, avg_ooo:4.43, forbes_7min:0.857},
+    {month_num:3, month:'Mar', avg_occupancy:0.7928, total_wo:450, avg_response:4.655, avg_ooo:3.10, forbes_7min:0.935},
+    {month_num:4, month:'Apr', avg_occupancy:0.8477, total_wo:464, avg_response:4.612, avg_ooo:2.88, forbes_7min:1.00},
+  ],
+  monthly_kwh: {Jan:300660.5, Feb:294643.9, Mar:269873.2},
+  floor_elec: {
+    'Floor 32':44982.3,'Floor 09':43806.9,'Floor 20':42633.9,'Floor 17':42515.6,
+    'Floor 12':42505.0,'Floor 27':42446.3,'Floor 30':41618.4,'Floor 23':41607.3
+  },
+  floor_all: {
+    'Floor 09':{jan:14904,feb:15323,mar:13580},
+    'Floor 10':{jan:13148,feb:12560,mar:12051},
+    'Floor 11':{jan:12465,feb:11876,mar:11124},
+    'Floor 12':{jan:14586,feb:14720,mar:13199},
+    'Floor 15':{jan:12805,feb:12903,mar:11519},
+    'Floor 16':{jan:12685,feb:12927,mar:11484},
+    'Floor 17':{jan:14568,feb:14541,mar:13406},
+    'Floor 18':{jan:13262,feb:12275,mar:11858},
+    'Floor 19':{jan:13222,feb:12796,mar:11899},
+    'Floor 20':{jan:14877,feb:14431,mar:13326},
+    'Floor 22':{jan:11890,feb:12383,mar:10597},
+    'Floor 23':{jan:13978,feb:14574,mar:13055},
+    'Floor 25':{jan:12481,feb:12163,mar:10787},
+    'Floor 26':{jan:15085,feb:12189,mar:10961},
+    'Floor 27':{jan:14714,feb:14329,mar:13403},
+    'Floor 28':{jan:14288,feb:14245,mar:12894},
+    'Floor 29':{jan:12451,feb:11642,mar:11912},
+    'Floor 30':{jan:14282,feb:14012,mar:13325},
+    'Floor 31':{jan:11616,feb:11471,mar:10201},
+    'Floor 32':{jan:15883,feb:15472,mar:13628},
+    'Floor 33':{jan:13255,feb:13860,mar:12820},
+    'Floor 35':{jan:14081,feb:13751,mar:12624},
+    'Floor 36':{jan:137,feb:203,mar:220},
+  },
+  pm_monthly: {Jan:{rrn60:75,w52:104},Feb:{rrn60:36,w52:78},Mar:{rrn60:110,w52:104},Apr:{rrn60:119,w52:60}},
+  room_totals: {'Junior Deluxe':36,'Deluxe':411,'Grand':54,'2-Bay':13,'3-Bay':6,'2BR':3,'3BR':3},
+  pm_annual_load: {
+    'GR PM Cycle':    [4,4,4,4,4,5,4,5,4,4,3,0],
+    'Guest Lock':     [0,0,0,0,0,2,4,5,4,4,3,0],
+    'RCU Service':    [0,0,0,0,0,2,4,5,4,4,3,0],
+    'Buffer/Holiday': [0,0,0,0,0,0,0,0,0,0,2,4],
+  },
+};
+
+// ============================================================
+// DAILY DATA (simplified from actual)
+// ============================================================
+const DAILY_SAMPLE = [];
+const rawDaily = [
+  ['2026-01-01',0.749,27,4.07,4,1],['2026-01-02',0.5,10,5.98,4,1],['2026-01-03',0.53,7,8.98,3,0],
+  ['2026-01-04',0.919,16,3.92,4,1],['2026-01-05',0.597,9,2.78,3,1],['2026-01-06',0.518,10,3.9,3,1],
+  ['2026-01-07',0.522,6,6.18,3,1],['2026-01-08',0.63,11,3.27,5,1],['2026-01-09',0.862,11,3.68,4,1],
+  ['2026-01-10',0.99,16,4.22,6,1],['2026-01-15',0.739,7,2.52,5,1],['2026-01-20',0.963,22,8.97,5,0],
+  ['2026-01-25',0.978,17,3.18,5,1],['2026-01-31',0.973,23,5.15,6,1],
+  ['2026-02-01',0.902,19,5.85,6,1],['2026-02-05',0.952,32,3.3,6,1],['2026-02-10',0.694,9,6.82,7,1],
+  ['2026-02-15',0.993,19,2.98,3,1],['2026-02-20',0.721,12,8.28,3,0],['2026-02-25',0.997,19,4.47,3,1],
+  ['2026-02-28',0.992,19,5.77,3,1],
+  ['2026-03-01',0.954,21,5.22,2,1],['2026-03-05',0.882,19,5.85,3,1],['2026-03-10',0.966,20,4.88,3,1],
+  ['2026-03-15',0.652,4,3.87,3,1],['2026-03-20',0.829,13,4.07,4,1],['2026-03-25',0.896,15,5.97,3,1],
+  ['2026-03-31',0.965,17,4.5,3,1],
+  ['2026-04-01',0.953,21,4.43,3,1],['2026-04-05',0.952,32,3.3,3,1],['2026-04-10',0.909,15,5.6,3,1],
+  ['2026-04-15',0.964,10,4.5,3,1],['2026-04-20',0.994,25,6.37,4,1],['2026-04-25',0.963,15,4.88,3,1],
+];
+rawDaily.forEach(r => DAILY_SAMPLE.push({date:r[0],occupancy:r[1],wo_received:r[2],avg_response:r[3],ooo_rooms:r[4],forbes_7min:r[5],month_num:parseInt(r[0].split('-')[1])}));
+
+// ============================================================
+// STATE
+// ============================================================
+let selectedMonth = 'ALL';
+let currentView = 'overview';
+const charts = {};
+
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const C = {
+  accent: '#00d4ff', green: '#4ade80', amber: '#f59e0b',
+  red: '#f43f5e', purple: '#a78bfa', teal: '#2dd4bf',
+  muted: '#334155', grid: 'rgba(255,255,255,0.05)',
+};
+
+Chart.defaults.color = '#64748b';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+Chart.defaults.font.family = "'DM Mono', monospace";
+Chart.defaults.font.size = 11;
+
+// ============================================================
+// HELPERS
+// ============================================================
+function getFilteredKPI() {
+  if (selectedMonth === 'ALL') return DATA.monthly_kpi;
+  return DATA.monthly_kpi.filter(d => d.month_num === selectedMonth);
+}
+function getFilteredDaily() {
+  if (selectedMonth === 'ALL') return DAILY_SAMPLE;
+  return DAILY_SAMPLE.filter(d => d.month_num === selectedMonth);
+}
+function avg(arr, key) {
+  const v = arr.filter(d => d[key] != null && d[key] !== 0);
+  return v.length ? v.reduce((s,d) => s+d[key],0)/v.length : 0;
+}
+function sum(arr, key) { return arr.reduce((s,d) => s+(d[key]||0), 0); }
+function fmt(v, decimals=1) { return v.toFixed(decimals); }
+function fmtK(v) { return v>=1000 ? (v/1000).toFixed(0)+'k' : v.toFixed(0); }
+function destroyChart(id) { if(charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+// ============================================================
+// UPDATE KPI CARDS
+// ============================================================
+function updateKPICards() {
+  const kpiData = getFilteredKPI();
+  const dailyData = getFilteredDaily();
+  if (!kpiData.length) return;
+
+  const occ = avg(kpiData,'avg_occupancy');
+  const wo = sum(kpiData,'total_wo');
+  const resp = avg(kpiData,'avg_response');
+  const ooo = avg(kpiData,'avg_ooo');
+  const forbes = avg(kpiData,'forbes_7min');
+
+  // energy
+  let kwh = 0;
+  const kwMap = {1:'Jan',2:'Feb',3:'Mar'};
+  if (selectedMonth === 'ALL') {
+    kwh = Object.values(DATA.monthly_kwh).reduce((a,b)=>a+b,0);
+  } else if (kwMap[selectedMonth] && DATA.monthly_kwh[kwMap[selectedMonth]]) {
+    kwh = DATA.monthly_kwh[kwMap[selectedMonth]];
+  }
+
+  document.getElementById('kv-occupancy').textContent = fmt(occ*100)+'%';
+  document.getElementById('kv-wo').textContent = wo.toLocaleString();
+  document.getElementById('kv-response').textContent = fmt(resp)+' min';
+  document.getElementById('kv-ooo').textContent = fmt(ooo);
+  document.getElementById('kv-kwh').textContent = kwh ? fmtK(kwh) : '—';
+  document.getElementById('kv-forbes').textContent = fmt(forbes*100)+'%';
+
+  // trends
+  const respClass = resp <= 7 ? 'trend-up' : 'trend-down';
+  document.getElementById('kt-response').className = 'kpi-trend ' + respClass;
+  document.getElementById('kt-response').textContent = resp <= 7 ? '✓ Within 7-min target' : '⚠ Above 7-min target';
+  const oooClass = ooo <= 8 ? 'trend-up' : 'trend-down';
+  document.getElementById('kt-ooo').className = 'kpi-trend ' + oooClass;
+  document.getElementById('kt-ooo').textContent = 'Target: ≤8 rooms (1.5%)';
+  const forbesClass = forbes >= 0.9 ? 'trend-up' : 'trend-down';
+  document.getElementById('kt-forbes').className = 'kpi-trend ' + forbesClass;
+  document.getElementById('kt-forbes').textContent = forbes >= 0.9 ? '✓ Meets 90% target' : '⚠ Below 90% target';
+
+  // update detail panel
+  document.getElementById('sd-response').textContent = fmt(resp)+' min';
+  document.getElementById('sd-forbes').textContent = fmt(forbes*100)+'%';
+  document.getElementById('sd-wo-recv').textContent = wo.toLocaleString();
+  document.getElementById('sd-wo-closed').textContent = wo.toLocaleString();
+  document.getElementById('sd-wo-avg').textContent = kpiData.length ? Math.round(wo/kpiData.length) : '—';
+  document.getElementById('sd-ooo').textContent = fmt(ooo);
+  document.getElementById('sd-occ').textContent = fmt(occ*100)+'%';
+}
+
+// ============================================================
+// CHART BUILDERS
+// ============================================================
+function buildChartOccWO() {
+  destroyChart('occWO');
+  const kpiData = getFilteredKPI();
+  const labels = kpiData.map(d=>d.month);
+  const ctx = document.getElementById('chartOccWO').getContext('2d');
+  charts.occWO = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Work Orders',
+          data: kpiData.map(d=>d.total_wo),
+          backgroundColor: 'rgba(0,212,255,0.2)',
+          borderColor: C.accent,
+          borderWidth: 1.5,
+          borderRadius: 4,
+          yAxisID: 'y1'
+        },
+        {
+          label: 'Occupancy %',
+          data: kpiData.map(d=>(d.avg_occupancy*100).toFixed(1)),
+          type: 'line',
+          borderColor: C.green,
+          backgroundColor: 'rgba(74,222,128,0.08)',
+          borderWidth: 2.5,
+          pointBackgroundColor: C.green,
+          pointRadius: 4,
+          tension: 0.4,
+          fill: true,
+          yAxisID: 'y'
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 12 } } },
+      scales: {
+        y: { min:50, max:100, ticks: { callback: v=>v+'%', color:'#64748b' }, grid: { color: C.grid } },
+        y1: { position:'right', grid: { drawOnChartArea: false }, ticks: { color:'#64748b' } },
+        x: { grid: { color: C.grid }, ticks: { color:'#64748b' } }
+      }
+    }
+  });
+}
+
+function buildChartResponseOOO() {
+  destroyChart('respOOO');
+  const kpiData = getFilteredKPI();
+  const labels = kpiData.map(d=>d.month);
+  const ctx = document.getElementById('chartResponseOOO').getContext('2d');
+  charts.respOOO = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Avg Response (min)',
+          data: kpiData.map(d=>d.avg_response.toFixed(2)),
+          borderColor: C.amber,
+          backgroundColor: 'rgba(245,158,11,0.08)',
+          borderWidth: 2.5, pointBackgroundColor: C.amber, pointRadius: 4, tension: 0.4, fill: true,
+          yAxisID: 'y'
+        },
+        {
+          label: '7-Min Target',
+          data: kpiData.map(()=>7),
+          borderColor: 'rgba(244,63,94,0.5)',
+          borderWidth: 1.5, borderDash: [5,5], pointRadius: 0,
+          yAxisID: 'y'
+        },
+        {
+          label: 'OOO Rooms',
+          data: kpiData.map(d=>d.avg_ooo.toFixed(1)),
+          borderColor: C.red,
+          backgroundColor: 'rgba(244,63,94,0.06)',
+          borderWidth: 2, pointBackgroundColor: C.red, pointRadius: 4, tension: 0.4,
+          yAxisID: 'y1'
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 12 } } },
+      scales: {
+        y: { min:0, max:12, ticks: { callback: v=>v+' min', color:'#64748b' }, grid: { color: C.grid } },
+        y1: { position:'right', min:0, max:12, grid: { drawOnChartArea: false }, ticks: { color:'#64748b' } },
+        x: { grid: { color: C.grid }, ticks: { color:'#64748b' } }
+      }
+    }
+  });
+}
+
+function buildChartEnergy() {
+  destroyChart('energy');
+  const months = Object.keys(DATA.monthly_kwh);
+  const vals = Object.values(DATA.monthly_kwh).map(v=>Math.round(v/1000));
+  const ctx = document.getElementById('chartEnergy').getContext('2d');
+  charts.energy = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [{
+        label: 'kWh (000s)',
+        data: vals,
+        backgroundColor: ['rgba(167,139,250,0.4)','rgba(167,139,250,0.3)','rgba(167,139,250,0.2)'],
+        borderColor: C.purple,
+        borderWidth: 1.5, borderRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { ticks: { callback: v=>v+'k', color:'#64748b' }, grid: { color: C.grid } },
+        x: { grid: { color: C.grid }, ticks: { color:'#64748b' } }
+      }
+    }
+  });
+}
+
+function buildChartPM() {
+  destroyChart('pm');
+  const pmData = DATA.pm_monthly;
+  const months = Object.keys(pmData);
+  const ctx = document.getElementById('chartPM').getContext('2d');
+  charts.pm = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [
+        { label: '60-RRN', data: months.map(m=>pmData[m].rrn60), backgroundColor: 'rgba(0,212,255,0.25)', borderColor: C.accent, borderWidth: 1.5, borderRadius: 3 },
+        { label: '52-Week', data: months.map(m=>pmData[m].w52), backgroundColor: 'rgba(74,222,128,0.2)', borderColor: C.green, borderWidth: 1.5, borderRadius: 3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 10 } } },
+      scales: {
+        y: { ticks: { color:'#64748b' }, grid: { color: C.grid } },
+        x: { grid: { color: C.grid }, ticks: { color:'#64748b' } }
+      }
+    }
+  });
+}
+
+function buildChartForbes() {
+  destroyChart('forbes');
+  const kpiData = getFilteredKPI();
+  const ctx = document.getElementById('chartForbes').getContext('2d');
+  charts.forbes = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: kpiData.map(d=>d.month),
+      datasets: [
+        {
+          label: 'Forbes 7-Min %',
+          data: kpiData.map(d=>(d.forbes_7min*100).toFixed(1)),
+          borderColor: C.teal, backgroundColor: 'rgba(45,212,191,0.08)',
+          borderWidth: 2.5, pointBackgroundColor: C.teal, pointRadius: 4, tension: 0.4, fill: true
+        },
+        {
+          label: '90% Target',
+          data: kpiData.map(()=>90),
+          borderColor: 'rgba(245,158,11,0.5)', borderDash: [5,5], borderWidth: 1.5, pointRadius: 0
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 10 } } },
+      scales: {
+        y: { min:70, max:105, ticks: { callback: v=>v+'%', color:'#64748b' }, grid: { color: C.grid } },
+        x: { grid: { color: C.grid }, ticks: { color:'#64748b' } }
+      }
+    }
+  });
+}
+
+function buildChartDailyResponse() {
+  destroyChart('dailyResp');
+  const daily = getFilteredDaily();
+  const ctx = document.getElementById('chartDailyResponse').getContext('2d');
+  charts.dailyResp = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: daily.map(d=>d.date.slice(5)),
+      datasets: [
+        {
+          label: 'Avg Response (min)',
+          data: daily.map(d=>d.avg_response),
+          borderColor: C.amber, backgroundColor: 'rgba(245,158,11,0.06)',
+          borderWidth: 1.5, pointRadius: 2, tension: 0.3, fill: true
+        },
+        {
+          label: '7-Min Target',
+          data: daily.map(()=>7),
+          borderColor: 'rgba(244,63,94,0.4)', borderDash: [4,4], borderWidth: 1, pointRadius: 0
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 10 } } },
+      scales: {
+        y: { min:0, max:15, ticks: { callback: v=>v+' min', color:'#64748b' }, grid: { color: C.grid } },
+        x: { grid: { color: C.grid }, ticks: { color:'#64748b', maxTicksLimit: 8 } }
+      }
+    }
+  });
+}
+
+function buildChartRoomMix() {
+  destroyChart('roomMix');
+  const ctx = document.getElementById('chartRoomMix').getContext('2d');
+  const labels = Object.keys(DATA.room_totals);
+  const vals = Object.values(DATA.room_totals);
+  const colors = [C.accent, C.green, C.amber, C.red, C.purple, C.teal, '#fb923c'];
+  charts.roomMix = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{
+        data: vals, backgroundColor: colors.map(c=>c+'33'),
+        borderColor: colors, borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `${ctx.label}: ${ctx.raw} rooms` } } },
+      cutout: '65%'
+    }
+  });
+  // Legend
+  const leg = document.getElementById('roomLegend');
+  leg.innerHTML = '';
+  labels.forEach((l,i) => {
+    const total = vals.reduce((a,b)=>a+b,0);
+    leg.innerHTML += `<div class="legend-item">
+      <div class="legend-dot" style="background:${colors[i]}"></div>
+      <span class="legend-name">${l}</span>
+      <span class="legend-val">${vals[i]} <span style="color:var(--text-muted)">(${((vals[i]/total)*100).toFixed(0)}%)</span></span>
+    </div>`;
+  });
+}
+
+function buildFloorTable() {
+  const floors = DATA.floor_elec;
+  const maxVal = Math.max(...Object.values(floors));
+  const tbody = document.querySelector('#floorTable tbody');
+  tbody.innerHTML = '';
+  Object.entries(floors).forEach(([floor, total]) => {
+    const pct = ((total/maxVal)*100).toFixed(0);
+    tbody.innerHTML += `<tr>
+      <td style="color:var(--text)">${floor}</td>
+      <td style="color:var(--accent);font-family:'DM Mono',monospace">${Math.round(total/1000)}k</td>
+      <td style="color:var(--text-muted)">${((total/Object.values(floors).reduce((a,b)=>a+b,0))*100).toFixed(1)}%</td>
+      <td><div class="bar-cell"><div class="mini-bar" style="width:${pct}px"></div><span style="font-family:'DM Mono',monospace;font-size:11px">${Math.round(total).toLocaleString()}</span></div></td>
+    </tr>`;
+  });
+}
+
+function buildDailyTable() {
+  const daily = getFilteredDaily().slice(-20).reverse();
+  const tbody = document.getElementById('dailyTableBody');
+  tbody.innerHTML = '';
+  daily.forEach(d => {
+    const respClass = d.avg_response <= 5 ? 'status-ok' : d.avg_response <= 7 ? 'status-warn' : 'status-bad';
+    const oooClass = d.ooo_rooms <= 4 ? 'status-ok' : d.ooo_rooms <= 8 ? 'status-warn' : 'status-bad';
+    const forbesClass = d.forbes_7min === 1 ? 'status-ok' : 'status-bad';
+    tbody.innerHTML += `<tr>
+      <td>${d.date.slice(5)}</td>
+      <td>${(d.occupancy*100).toFixed(0)}%</td>
+      <td>${d.wo_received}</td>
+      <td class="${respClass}">${d.avg_response.toFixed(2)}</td>
+      <td class="${oooClass}">${d.ooo_rooms}</td>
+      <td class="${forbesClass}">${d.forbes_7min === 1 ? '✓' : '✗'}</td>
+    </tr>`;
+  });
+}
+
+// KPI Detail Charts
+function buildChartKPIScorecard() {
+  destroyChart('kpiScore');
+  const kpiData = DATA.monthly_kpi;
+  const ctx = document.getElementById('chartKPIScorecard').getContext('2d');
+  charts.kpiScore = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: ['Occupancy','WO Closure','Forbes 7min','OOO Control','Response Time'],
+      datasets: kpiData.map((d,i) => ({
+        label: d.month,
+        data: [
+          d.avg_occupancy*100,
+          100,
+          d.forbes_7min*100,
+          Math.max(0, 100-(d.avg_ooo/8)*100),
+          Math.max(0, 100-((d.avg_response/7)*100-70))
+        ],
+        borderColor: [C.accent,C.green,C.amber,C.red][i],
+        backgroundColor: [C.accent,C.green,C.amber,C.red][i]+'22',
+        borderWidth: 2, pointRadius: 3
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 10 } } },
+      scales: {
+        r: {
+          min: 0, max: 100,
+          grid: { color: C.grid },
+          angleLines: { color: C.grid },
+          ticks: { display: false },
+          pointLabels: { color: '#94a3b8', font: { size: 11 } }
+        }
+      }
+    }
+  });
+}
+
+function buildChartDailyOOO() {
+  destroyChart('dailyOOO');
+  const daily = getFilteredDaily();
+  const ctx = document.getElementById('chartDailyOOO').getContext('2d');
+  charts.dailyOOO = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: daily.map(d=>d.date.slice(5)),
+      datasets: [
+        {
+          label: 'OOO Rooms',
+          data: daily.map(d=>d.ooo_rooms),
+          backgroundColor: daily.map(d=>d.ooo_rooms>8?'rgba(244,63,94,0.5)':'rgba(74,222,128,0.3)'),
+          borderColor: daily.map(d=>d.ooo_rooms>8?C.red:C.green),
+          borderWidth: 1, borderRadius: 2
+        },
+        {
+          label: '8-Room Target',
+          data: daily.map(()=>8),
+          type: 'line', borderColor: 'rgba(245,158,11,0.5)', borderDash: [4,4], borderWidth: 1.5, pointRadius: 0
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 10 } } },
+      scales: {
+        y: { min: 0, max: 14, ticks: { color:'#64748b' }, grid: { color: C.grid } },
+        x: { grid: { color: C.grid }, ticks: { color:'#64748b', maxTicksLimit: 8 } }
+      }
+    }
+  });
+}
+
+// Energy View Charts
+function buildChartEnergyDetail() {
+  destroyChart('energyDetail');
+  const ctx = document.getElementById('chartEnergyDetail').getContext('2d');
+  const months = ['Jan','Feb','Mar'];
+  const vals = months.map(m=>DATA.monthly_kwh[m]);
+  charts.energyDetail = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [{
+        label: 'kWh', data: vals,
+        backgroundColor: ['rgba(167,139,250,0.5)','rgba(167,139,250,0.4)','rgba(167,139,250,0.3)'],
+        borderColor: C.purple, borderWidth: 1.5, borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.raw.toLocaleString()+' kWh' } } },
+      scales: {
+        y: { ticks: { callback: v=>(v/1000).toFixed(0)+'k', color:'#64748b' }, grid: { color: C.grid } },
+        x: { grid: { color: C.grid }, ticks: { color:'#64748b' } }
+      }
+    }
+  });
+}
+
+function buildChartFloorEnergy() {
+  destroyChart('floorEnergy');
+  const ctx = document.getElementById('chartFloorEnergy').getContext('2d');
+  const floors = Object.entries(DATA.floor_elec).slice(0,8);
+  charts.floorEnergy = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: floors.map(([f])=>f),
+      datasets: [{
+        label: 'YTD kWh', data: floors.map(([,v])=>v),
+        backgroundColor: 'rgba(0,212,255,0.2)', borderColor: C.accent, borderWidth: 1.5,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { callback: v=>(v/1000).toFixed(0)+'k', color:'#64748b' }, grid: { color: C.grid } },
+        y: { ticks: { color:'#94a3b8' }, grid: { color: C.grid } }
+      }
+    }
+  });
+}
+
+function buildFullFloorTable() {
+  const tbody = document.getElementById('fullFloorBody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  Object.entries(DATA.floor_all).forEach(([floor, d]) => {
+    const ytd = d.jan + d.feb + d.mar;
+    tbody.innerHTML += `<tr>
+      <td style="color:var(--text)">${floor}</td>
+      <td style="font-family:'DM Mono',monospace">${d.jan.toLocaleString()}</td>
+      <td style="font-family:'DM Mono',monospace">${d.feb.toLocaleString()}</td>
+      <td style="font-family:'DM Mono',monospace">${d.mar.toLocaleString()}</td>
+      <td style="color:var(--accent);font-family:'DM Mono',monospace;font-weight:600">${ytd.toLocaleString()}</td>
+    </tr>`;
+  });
+}
+
+// PM View Charts
+function buildChartPMDetail() {
+  destroyChart('pmDetail');
+  const pm = DATA.pm_monthly;
+  const months = Object.keys(pm);
+  const ctx = document.getElementById('chartPMDetail').getContext('2d');
+  charts.pmDetail = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [
+        { label: '60-RRN Visits', data: months.map(m=>pm[m].rrn60), backgroundColor: 'rgba(0,212,255,0.25)', borderColor: C.accent, borderWidth: 1.5, borderRadius: 3 },
+        { label: '52-Week Visits', data: months.map(m=>pm[m].w52), backgroundColor: 'rgba(74,222,128,0.2)', borderColor: C.green, borderWidth: 1.5, borderRadius: 3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 12 } } },
+      scales: {
+        y: { ticks: { color:'#64748b' }, grid: { color: C.grid } },
+        x: { grid: { color: C.grid }, ticks: { color:'#64748b' } }
+      }
+    }
+  });
+}
+
+function buildChartPMPrograms() {
+  destroyChart('pmProg');
+  const ctx = document.getElementById('chartPMPrograms').getContext('2d');
+  charts.pmProg = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['GR PM Cycle (Eng)','Guest Lock (BYLC)','RCU Service (INEW)','Buffer/Holiday'],
+      datasets: [{
+        data: [45, 22, 22, 6],
+        backgroundColor: ['rgba(0,212,255,0.3)','rgba(74,222,128,0.3)','rgba(245,158,11,0.3)','rgba(100,116,139,0.3)'],
+        borderColor: [C.accent, C.green, C.amber, '#64748b'],
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { position: 'right', labels: { color: '#94a3b8', boxWidth: 12, font: { size: 11 } } } },
+      cutout: '55%'
+    }
+  });
+}
+
+function buildChartPMLoad() {
+  destroyChart('pmLoad');
+  const ctx = document.getElementById('chartPMLoad').getContext('2d');
+  const programs = DATA.pm_annual_load;
+  const colors = [C.accent, C.green, C.amber, '#64748b'];
+  charts.pmLoad = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: MONTHS,
+      datasets: Object.entries(programs).map(([name, vals], i) => ({
+        label: name, data: vals,
+        backgroundColor: colors[i]+'33', borderColor: colors[i], borderWidth: 1, borderRadius: 2
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 10 } } },
+      scales: {
+        x: { stacked: true, grid: { color: C.grid }, ticks: { color:'#64748b' } },
+        y: { stacked: true, ticks: { color:'#64748b' }, grid: { color: C.grid } }
+      }
+    }
+  });
+}
+
+// ============================================================
+// RENDER ALL CHARTS FOR CURRENT VIEW
+// ============================================================
+function renderCharts() {
+  if (currentView === 'overview') {
+    buildChartOccWO();
+    buildChartResponseOOO();
+    buildChartEnergy();
+    buildChartPM();
+    buildChartForbes();
+    buildChartDailyResponse();
+    buildChartRoomMix();
+    buildFloorTable();
+    buildDailyTable();
+  } else if (currentView === 'kpi') {
+    buildChartKPIScorecard();
+    buildChartDailyOOO();
+  } else if (currentView === 'energy') {
+    buildChartEnergyDetail();
+    buildChartFloorEnergy();
+    buildFullFloorTable();
+  } else if (currentView === 'pm') {
+    buildChartPMDetail();
+    buildChartPMPrograms();
+    buildChartPMLoad();
+  }
+}
+
+// ============================================================
+// CONTROLS
+// ============================================================
+function selectMonth(m) {
+  selectedMonth = m;
+  // Update pills
+  document.querySelectorAll('.pill').forEach(p => {
+    p.classList.remove('active');
+    const onclick = p.getAttribute('onclick');
+    if (m === 'ALL' && onclick.includes("'ALL'")) p.classList.add('active');
+    else if (m !== 'ALL' && onclick.includes('selectMonth('+m+')')) p.classList.add('active');
+  });
+  // Update label
+  const monthNames = ['','January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('selectedLabel').textContent = m === 'ALL' ? 'ALL YTD 2026' : monthNames[m]+' 2026';
+
+  updateKPICards();
+  renderCharts();
+}
+
+function setView(view) {
+  currentView = view;
+  // Update view buttons
+  document.querySelectorAll('.view-btn').forEach(b => {
+    b.classList.remove('active');
+    if (b.getAttribute('onclick').includes("'"+view+"'")) b.classList.add('active');
+  });
+  // Show/hide views
+  ['overview','kpi','energy','pm'].forEach(v => {
+    const el = document.getElementById('view-'+v);
+    if (el) el.classList.toggle('hidden', v !== view);
+  });
+  // Re-render charts for new view
+  setTimeout(renderCharts, 50);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('load', () => {
+  updateKPICards();
+  renderCharts();
+});
+
+// ── DATA ENTRY ─────────────────────────────────────────
+// ============================================================
+// STORAGE KEYS
+// ============================================================
+const KEY_DAILY    = 'gr_daily_2026';
+const KEY_MONTHLY  = 'gr_monthly_2026';
+const KEY_ENERGY   = 'gr_energy_2026';
+const KEY_FLOOR    = 'gr_floor_2026';
+const KEY_PM       = 'gr_pm_2026';
+
+const MONTH_NAMES  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH_LABELS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// ============================================================
+// LOAD / SAVE
+// ============================================================
+function load(key, def) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }
+  catch(e) { return def; }
+}
+function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+// Seed with existing dashboard data if first time
+function seedIfEmpty() {
+  if (!localStorage.getItem(KEY_MONTHLY)) {
+    save(KEY_MONTHLY, [
+      {month_num:1,month:'Jan',avg_occupancy:76.93,total_wo:456,avg_response:4.772,avg_ooo:4.84,forbes_7min:83.9,source:'imported'},
+      {month_num:2,month:'Feb',avg_occupancy:83.47,total_wo:456,avg_response:5.321,avg_ooo:4.43,forbes_7min:85.7,source:'imported'},
+      {month_num:3,month:'Mar',avg_occupancy:79.28,total_wo:450,avg_response:4.655,avg_ooo:3.10,forbes_7min:93.5,source:'imported'},
+      {month_num:4,month:'Apr',avg_occupancy:84.77,total_wo:464,avg_response:4.612,avg_ooo:2.88,forbes_7min:100.0,source:'imported'},
+    ]);
+  }
+  if (!localStorage.getItem(KEY_ENERGY)) {
+    save(KEY_ENERGY, {Jan:300660.5, Feb:294643.9, Mar:269873.2});
+  }
+  if (!localStorage.getItem(KEY_PM)) {
+    save(KEY_PM, {Jan:{rrn60:75,w52:104},Feb:{rrn60:36,w52:78},Mar:{rrn60:110,w52:104},Apr:{rrn60:119,w52:60}});
+  }
+  if (!localStorage.getItem(KEY_FLOOR)) {
+    save(KEY_FLOOR, {
+      'Floor 09':{Jan:14904,Feb:15323,Mar:13580},'Floor 10':{Jan:13148,Feb:12560,Mar:12051},
+      'Floor 11':{Jan:12465,Feb:11876,Mar:11124},'Floor 12':{Jan:14586,Feb:14720,Mar:13199},
+      'Floor 15':{Jan:12805,Feb:12903,Mar:11519},'Floor 16':{Jan:12685,Feb:12927,Mar:11484},
+      'Floor 17':{Jan:14568,Feb:14541,Mar:13406},'Floor 18':{Jan:13262,Feb:12275,Mar:11858},
+      'Floor 19':{Jan:13222,Feb:12796,Mar:11899},'Floor 20':{Jan:14877,Feb:14431,Mar:13326},
+      'Floor 22':{Jan:11890,Feb:12383,Mar:10597},'Floor 23':{Jan:13978,Feb:14574,Mar:13055},
+      'Floor 25':{Jan:12481,Feb:12163,Mar:10787},'Floor 26':{Jan:15085,Feb:12189,Mar:10961},
+      'Floor 27':{Jan:14714,Feb:14329,Mar:13403},'Floor 28':{Jan:14288,Feb:14245,Mar:12894},
+      'Floor 29':{Jan:12451,Feb:11642,Mar:11912},'Floor 30':{Jan:14282,Feb:14012,Mar:13325},
+      'Floor 31':{Jan:11616,Feb:11471,Mar:10201},'Floor 32':{Jan:15883,Feb:15472,Mar:13628},
+      'Floor 33':{Jan:13255,Feb:13860,Mar:12820},'Floor 35':{Jan:14081,Feb:13751,Mar:12624},
+      'Floor 36':{Jan:137,Feb:203,Mar:220},
+    });
+  }
+}
+
+// ============================================================
+// TAB NAVIGATION
+// ============================================================
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('content-'+tab).classList.add('active');
+  if(tab==='export') renderExportSummary();
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+
+// ============================================================
+// DAILY ENTRIES
+// ============================================================
+function addDailyEntry() {
+  const date     = document.getElementById('d-date').value;
+  const occ      = parseFloat(document.getElementById('d-occ').value);
+  const woRecv   = parseInt(document.getElementById('d-wo-recv').value);
+  const woClosed = parseInt(document.getElementById('d-wo-closed').value);
+  const resp     = parseFloat(document.getElementById('d-response').value);
+  const ooo      = parseInt(document.getElementById('d-ooo').value);
+  const forbes   = parseInt(document.getElementById('d-forbes').value);
+
+  if (!date || isNaN(occ) || isNaN(woRecv) || isNaN(resp) || isNaN(ooo)) {
+    toast('Please fill in all required fields', true); return;
+  }
+
+  const entries = load(KEY_DAILY, []);
+  const idx = entries.findIndex(e=>e.date===date);
+  const entry = { date, occupancy:occ/100, wo_received:woRecv, wo_closed:woClosed, avg_response:resp, ooo_rooms:ooo, forbes_7min:forbes, month_num:parseInt(date.split('-')[1]) };
+  if (idx>=0) { entries[idx]=entry; toast('Entry updated for '+date); }
+  else { entries.push(entry); entries.sort((a,b)=>a.date.localeCompare(b.date)); toast('Entry added for '+date); }
+  save(KEY_DAILY, entries);
+
+  // auto-advance date by 1 day
+  const next = new Date(date); next.setDate(next.getDate()+1);
+  document.getElementById('d-date').value = next.toISOString().split('T')[0];
+
+  renderDailyTable();
+  renderMonthCoverage();
+}
+
+function deleteDailyEntry(date) {
+  const entries = load(KEY_DAILY, []).filter(e=>e.date!==date);
+  save(KEY_DAILY, entries);
+  renderDailyTable();
+  renderMonthCoverage();
+  toast('Entry removed');
+}
+
+function renderDailyTable() {
+  const entries = load(KEY_DAILY, []);
+  const tbody = document.getElementById('dailyTableBody');
+  document.getElementById('dailyCountLabel').textContent = entries.length + ' entries';
+  if (!entries.length) { tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--muted)">No entries yet — add your first day above</td></tr>'; return; }
+  tbody.innerHTML = [...entries].reverse().map(e => {
+    const respCls = e.avg_response<=5?'badge-ok':e.avg_response<=7?'badge-warn':'badge-bad';
+    const oooCls = e.ooo_rooms<=4?'badge-ok':e.ooo_rooms<=8?'badge-warn':'badge-bad';
+    return `<tr>
+      <td style="color:var(--text)">${e.date}</td>
+      <td>${(e.occupancy*100).toFixed(1)}%</td>
+      <td>${e.wo_received}</td>
+      <td>${e.wo_closed}</td>
+      <td><span class="badge ${respCls}">${e.avg_response.toFixed(2)}</span></td>
+      <td><span class="badge ${oooCls}">${e.ooo_rooms}</span></td>
+      <td>${e.forbes_7min?'<span class="badge badge-ok">✓ Pass</span>':'<span class="badge badge-bad">✗ Fail</span>'}</td>
+      <td><button class="btn btn-red" onclick="deleteDailyEntry('${e.date}')">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderMonthCoverage() {
+  const entries = load(KEY_DAILY, []);
+  const months = new Set(entries.map(e=>e.month_num));
+  const div = document.getElementById('monthCoverage');
+  div.innerHTML = MONTH_NAMES.map((m,i)=>{
+    const has = months.has(i+1);
+    const count = entries.filter(e=>e.month_num===i+1).length;
+    return `<div class="m-cell ${has?'has-data':''}" title="${m}: ${count} entries">${m}<br>${has?count:'—'}</div>`;
+  }).join('');
+}
+
+function exportCSV() {
+  const entries = load(KEY_DAILY, []);
+  if (!entries.length) { toast('No entries to export', true); return; }
+  const header = 'Date,Occupancy%,WO_Received,WO_Closed,Avg_Response_min,OOO_Rooms,Forbes_7min\n';
+  const rows = entries.map(e=>`${e.date},${(e.occupancy*100).toFixed(2)},${e.wo_received},${e.wo_closed},${e.avg_response},${e.ooo_rooms},${e.forbes_7min}`).join('\n');
+  const blob = new Blob([header+rows],{type:'text/csv'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='GR_Daily_KPI_2026.csv'; a.click();
+  toast('CSV downloaded');
+}
+
+// ============================================================
+// MONTHLY
+// ============================================================
+function addMonthlyEntry() {
+  const mNum  = parseInt(document.getElementById('m-month').value);
+  const occ   = parseFloat(document.getElementById('m-occ').value);
+  const wo    = parseInt(document.getElementById('m-wo').value);
+  const resp  = parseFloat(document.getElementById('m-response').value);
+  const ooo   = parseFloat(document.getElementById('m-ooo').value);
+  const forbes= parseFloat(document.getElementById('m-forbes').value);
+
+  if (isNaN(occ)||isNaN(wo)||isNaN(resp)||isNaN(ooo)||isNaN(forbes)) {
+    toast('Fill in all monthly fields', true); return;
+  }
+
+  const entries = load(KEY_MONTHLY, []);
+  const entry = {month_num:mNum, month:MONTH_NAMES[mNum-1], avg_occupancy:occ, total_wo:wo, avg_response:resp, avg_ooo:ooo, forbes_7min:forbes, source:'manual'};
+  const idx = entries.findIndex(e=>e.month_num===mNum);
+  if (idx>=0) { entries[idx]=entry; } else { entries.push(entry); entries.sort((a,b)=>a.month_num-b.month_num); }
+  save(KEY_MONTHLY, entries);
+  renderMonthlyTable();
+  toast(MONTH_LABELS[mNum-1]+' summary saved');
+}
+
+function deleteMonthlyEntry(mNum) {
+  const entries = load(KEY_MONTHLY, []).filter(e=>e.month_num!==mNum);
+  save(KEY_MONTHLY, entries);
+  renderMonthlyTable();
+  toast('Month removed');
+}
+
+function renderMonthlyTable() {
+  const entries = load(KEY_MONTHLY, []);
+  const tbody = document.getElementById('monthlyTableBody');
+  if (!entries.length) { tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--muted)">No monthly summaries yet</td></tr>'; return; }
+  tbody.innerHTML = entries.map(e=>`<tr>
+    <td style="color:var(--text)">${e.month}</td>
+    <td>${e.avg_occupancy.toFixed(1)}%</td>
+    <td>${e.total_wo.toLocaleString()}</td>
+    <td><span class="badge ${e.avg_response<=7?'badge-ok':'badge-bad'}">${e.avg_response.toFixed(2)}</span></td>
+    <td><span class="badge ${e.avg_ooo<=8?'badge-ok':'badge-bad'}">${e.avg_ooo.toFixed(1)}</span></td>
+    <td><span class="badge ${e.forbes_7min>=90?'badge-ok':'badge-warn'}">${e.forbes_7min.toFixed(1)}%</span></td>
+    <td><span class="badge ${e.source==='imported'?'badge-warn':'badge-ok'}">${e.source}</span></td>
+    <td><button class="btn btn-red" onclick="deleteMonthlyEntry(${e.month_num})">✕</button></td>
+  </tr>`).join('');
+}
+
+// ============================================================
+// ENERGY
+// ============================================================
+function addEnergyEntry() {
+  const month = document.getElementById('e-month').value;
+  const kwh   = parseFloat(document.getElementById('e-kwh').value);
+  if (isNaN(kwh)||kwh<=0) { toast('Enter a valid kWh value', true); return; }
+  const data = load(KEY_ENERGY, {});
+  data[month] = kwh;
+  save(KEY_ENERGY, data);
+  document.getElementById('e-kwh').value = '';
+  renderEnergyTable();
+  toast(month+' energy saved: '+kwh.toLocaleString()+' kWh');
+}
+
+function addFloorEnergy() {
+  const month = document.getElementById('fe-month').value;
+  const floor = document.getElementById('fe-floor').value;
+  const kwh   = parseFloat(document.getElementById('fe-kwh').value);
+  if (isNaN(kwh)||kwh<=0) { toast('Enter valid floor kWh', true); return; }
+  const floorData = load(KEY_FLOOR, {});
+  if (!floorData[floor]) floorData[floor] = {};
+  floorData[floor][month] = kwh;
+  save(KEY_FLOOR, floorData);
+  document.getElementById('fe-kwh').value = '';
+  toast(floor+' '+month+' saved');
+}
+
+function deleteEnergyEntry(month) {
+  const data = load(KEY_ENERGY, {});
+  delete data[month];
+  save(KEY_ENERGY, data);
+  renderEnergyTable();
+  toast(month+' energy removed');
+}
+
+function renderEnergyTable() {
+  const energy  = load(KEY_ENERGY, {});
+  const floorData = load(KEY_FLOOR, {});
+  const tbody = document.getElementById('energyTableBody');
+  const months = MONTH_NAMES.filter(m=>energy[m]);
+  if (!months.length) { tbody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--muted)">No energy data yet</td></tr>'; return; }
+  tbody.innerHTML = months.map(m=>{
+    const floorCount = Object.values(floorData).filter(fd=>fd[m]).length;
+    return `<tr>
+      <td style="color:var(--text)">${m}</td>
+      <td style="color:var(--purple)">${energy[m].toLocaleString()} kWh</td>
+      <td>${floorCount ? floorCount+' floors' : '<span style="color:var(--muted)">None</span>'}</td>
+      <td><button class="btn btn-red" onclick="deleteEnergyEntry('${m}')">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ============================================================
+// PM
+// ============================================================
+function addPMEntry() {
+  const month = document.getElementById('pm-month').value;
+  const rrn60 = parseInt(document.getElementById('pm-rrn60').value);
+  const w52   = parseInt(document.getElementById('pm-w52').value);
+  if (isNaN(rrn60)||isNaN(w52)) { toast('Fill in both PM counts', true); return; }
+  const data = load(KEY_PM, {});
+  data[month] = {rrn60, w52};
+  save(KEY_PM, data);
+  document.getElementById('pm-rrn60').value='';
+  document.getElementById('pm-w52').value='';
+  renderPMTable();
+  toast(month+' PM data saved');
+}
+
+function deletePMEntry(month) {
+  const data = load(KEY_PM, {});
+  delete data[month];
+  save(KEY_PM, data);
+  renderPMTable();
+  toast(month+' PM removed');
+}
+
+function renderPMTable() {
+  const pmData = load(KEY_PM, {});
+  const tbody = document.getElementById('pmTableBody');
+  const pills = document.getElementById('pmSummaryPills');
+  const months = MONTH_NAMES.filter(m=>pmData[m]);
+  if (!months.length) { tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">No PM data yet</td></tr>'; pills.innerHTML=''; return; }
+
+  let ytdRRN=0, ytdW52=0;
+  tbody.innerHTML = months.map(m=>{
+    ytdRRN+=pmData[m].rrn60; ytdW52+=pmData[m].w52;
+    return `<tr>
+      <td style="color:var(--text)">${m}</td>
+      <td style="color:var(--accent)">${pmData[m].rrn60}</td>
+      <td style="color:var(--green)">${pmData[m].w52}</td>
+      <td>${ytdRRN}</td>
+      <td>${ytdW52}</td>
+      <td><button class="btn btn-red" onclick="deletePMEntry('${m}')">✕</button></td>
+    </tr>`;
+  }).join('');
+
+  pills.innerHTML = `
+    <div class="s-pill"><span>YTD 60-RRN</span><strong>${ytdRRN}</strong></div>
+    <div class="s-pill"><span>YTD 52-Week</span><strong>${ytdW52}</strong></div>
+    <div class="s-pill"><span>60-RRN Rate</span><strong>${(ytdRRN/526*100).toFixed(1)}%</strong></div>
+    <div class="s-pill"><span>52-Week Rate</span><strong>${(ytdW52/526*100).toFixed(1)}%</strong></div>
+  `;
+}
+
+// ============================================================
+// EXPORT SUMMARY
+// ============================================================
+function renderExportSummary() {
+  const daily   = load(KEY_DAILY, []);
+  const monthly = load(KEY_MONTHLY, []);
+  const energy  = load(KEY_ENERGY, {});
+  const pm      = load(KEY_PM, {});
+  const tbody   = document.getElementById('exportSummaryBody');
+
+  const dailyMonths = [...new Set(daily.map(e=>e.month_num))].length;
+  const energyMonths = Object.keys(energy).length;
+  const pmMonths = Object.keys(pm).length;
+
+  tbody.innerHTML = `
+    <tr><td>Daily KPI Log</td><td>${daily.length} entries</td><td>${dailyMonths} months</td><td><span class="badge ${daily.length>0?'badge-ok':'badge-warn'}">${daily.length>0?'Ready':'Empty'}</span></td></tr>
+    <tr><td>Monthly Summary</td><td>${monthly.length} months</td><td>Jan–${MONTH_NAMES[monthly.length-1]||'—'}</td><td><span class="badge ${monthly.length>0?'badge-ok':'badge-warn'}">${monthly.length>0?'Ready':'Empty'}</span></td></tr>
+    <tr><td>Energy (kWh)</td><td>${energyMonths} months</td><td>${Object.keys(energy).join(', ')||'—'}</td><td><span class="badge ${energyMonths>0?'badge-ok':'badge-warn'}">${energyMonths>0?'Ready':'Empty'}</span></td></tr>
+    <tr><td>PM Completion</td><td>${pmMonths} months</td><td>${Object.keys(pm).join(', ')||'—'}</td><td><span class="badge ${pmMonths>0?'badge-ok':'badge-warn'}">${pmMonths>0?'Ready':'Empty'}</span></td></tr>
+  `;
+}
+
+// ============================================================
+// CLEAR ALL
+// ============================================================
+function clearAllData() {
+  if (!confirm('Clear ALL saved data? This cannot be undone.')) return;
+  [KEY_DAILY,KEY_MONTHLY,KEY_ENERGY,KEY_FLOOR,KEY_PM].forEach(k=>localStorage.removeItem(k));
+  seedIfEmpty();
+  init();
+  toast('All data cleared and reset to original');
+}
+
+// ============================================================
+// EXPORT DASHBOARD
+// ============================================================
+
+// ============================================================
+// DASHBOARD TEMPLATE  
+// This is the full dashboard HTML with placeholders
+// ============================================================
+function init() {
+  renderDailyTable();
+  renderMonthlyTable();
+  renderEnergyTable();
+  renderPMTable();
+  renderMonthCoverage();
+}
+
+// ── EXPORT ──────────────────────────────────────────────
+function exportDashboard() {
+  var MNTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var monthly   = load(KEY_MONTHLY, []);
+  var daily     = load(KEY_DAILY, []);
+  var energy    = load(KEY_ENERGY, {});
+  var pmData    = load(KEY_PM, {});
+  var floorData = load(KEY_FLOOR, {});
+
+  monthly.forEach(function(m) {
+    var e = {
+      month_num: m.month_num, month: MNTHS[m.month_num-1],
+      avg_occupancy: m.avg_occupancy/100, total_wo: m.total_wo,
+      avg_response: m.avg_response, avg_ooo: m.avg_ooo,
+      forbes_7min: m.forbes_7min/100
+    };
+    var idx = DATA.monthly_kpi.findIndex(function(d){ return d.month_num===m.month_num; });
+    if (idx>=0) DATA.monthly_kpi[idx]=e; else DATA.monthly_kpi.push(e);
+  });
+  DATA.monthly_kpi.sort(function(a,b){ return a.month_num-b.month_num; });
+  Object.assign(DATA.monthly_kwh, energy);
+  Object.assign(DATA.pm_monthly, pmData);
+  Object.entries(floorData).forEach(function(kv) {
+    var fl=kv[0], md=kv[1];
+    if (!DATA.floor_all[fl]) DATA.floor_all[fl]={};
+    Object.entries(md).forEach(function(mv){ DATA.floor_all[fl][mv[0].toLowerCase()]=mv[1]; });
+    DATA.floor_elec[fl]=Object.values(DATA.floor_all[fl]).reduce(function(a,b){return a+b;},0);
+  });
+  var existing = new Set(DAILY_SAMPLE.map(function(d){return d.date;}));
+  daily.filter(function(d){return !existing.has(d.date);}).forEach(function(d){DAILY_SAMPLE.push(d);});
+  DAILY_SAMPLE.sort(function(a,b){return a.date.localeCompare(b.date);});
+  var blob = new Blob([document.documentElement.outerHTML], {type:'text/html'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'GR_Engineering_Dashboard_Updated.html';
+  a.click();
+  toast('Dashboard downloaded with your data!');
+  setTimeout(function(){ switchMode('dashboard'); updateKPICards(); renderCharts(); }, 500);
+}
+
+// ── INIT ────────────────────────────────────────────────
+window.addEventListener('load', function() {
+  updateKPICards();
+  renderCharts();
+  seedIfEmpty();
+  init();
+});
+</script>
+</body>
+</html>
